@@ -12,6 +12,9 @@
 	"descriptionmsg": "bs-usermanager-desc",
 	"type": "bluespice",
 	"attributes": {
+		"BlueSpiceUserManager": {
+			"UserActionModules": []
+		},
 		"BlueSpiceFoundation": {
 			"Extensions": {
 				"BlueSpiceUserManager": {

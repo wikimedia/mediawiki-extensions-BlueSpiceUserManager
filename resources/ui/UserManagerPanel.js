@@ -86,6 +86,10 @@ bs.usermanager.ui.UserManagerPanel = function ( cfg ) {
 			return !row.enabled;
 		}
 	} );
+	// Extensions can add actions `{ label, data, icon, shouldShow?, callback( row, panel ) }`
+	this.customActions = [];
+	mw.hook( 'usermanager.userpanel.actions' ).fire( this.customActions, this );
+	this.customActions.forEach( ( action ) => subActions.push( action ) );
 	columns.others = {
 		type: 'secondaryActions',
 		visibleOnHover: true,
@@ -201,6 +205,11 @@ bs.usermanager.ui.UserManagerPanel.prototype.getToolbarActions = function () {
 
 bs.usermanager.ui.UserManagerPanel.prototype.onAction = function ( action, row ) {
 	const selected = this.grid.getSelectedRows();
+	const customAction = this.customActions.find( ( item ) => item.data === action );
+	if ( customAction && row && typeof customAction.callback === 'function' ) {
+		customAction.callback( row, this );
+		return;
+	}
 	if ( action === 'edit' && ( selected.length === 1 || row ) ) {
 		this.editUser( row || selected[ 0 ] );
 	}
