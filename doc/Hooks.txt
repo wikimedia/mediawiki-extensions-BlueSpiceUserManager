@@ -16,3 +16,11 @@ $aParams: username, email, password, realname
 $this:
 $oUser: the user that was deleted
 &$aResponse: insert error and success messages here
+
+==UserPanel.js (client-side)==
+
+'usermanager.userpanel.actions' (mw.hook):
+actions: array to push row actions to: { label, data, icon, shouldShow( row ), callback( row, panel ) }
+panel: the UserPanel
+Register the module containing the listener through the "UserActionModules"
+attribute of "BlueSpiceUserManager" in extension.json (string or { module, permission }).
