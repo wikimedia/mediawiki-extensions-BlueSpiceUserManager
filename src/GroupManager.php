@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use MediaWiki\Config\Config;
 use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Message\Message;
+use MediaWiki\ObjectCache\ObjectCacheFactory;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\User\User;
 use MWStake\MediaWiki\Component\DynamicConfig\DynamicConfigManager;
@@ -31,6 +32,8 @@ class GroupManager {
 	private LoggerInterface $logger;
 	/** @var GroupManagerSpecialLogLogger */
 	private GroupManagerSpecialLogLogger $spLogger;
+	/** @var ObjectCacheFactory */
+	private ObjectCacheFactory $objectCacheFactory;
 
 	/**
 	 * @param DynamicConfigManager $configManager
@@ -44,7 +47,8 @@ class GroupManager {
 	public function __construct(
 		DynamicConfigManager $configManager, ILoadBalancer $lb, Config $config,
 		HookContainer $hookContainer, UtilityFactory $utilityFactory,
-		LoggerInterface $logger, GroupManagerSpecialLogLogger $spLogger
+		LoggerInterface $logger, GroupManagerSpecialLogLogger $spLogger,
+		ObjectCacheFactory $objectCacheFactory
 	) {
 		$this->configManager = $configManager;
 		$this->lb = $lb;
@@ -53,6 +57,7 @@ class GroupManager {
 		$this->utilityFactory = $utilityFactory;
 		$this->logger = $logger;
 		$this->spLogger = $spLogger;
+		$this->objectCacheFactory = $objectCacheFactory;
 	}
 
 	/**
@@ -213,6 +218,8 @@ class GroupManager {
 			throw new InvalidArgumentException( 'Config object not found' );
 		}
 		$this->configManager->storeConfig( $config, $value );
+		$cache = $this->objectCacheFactory->getLocalServerInstance();
+		$cache->delete( $cache->makeKey( 'mwscomponentdynamicconfig-getActiveConfigs' ) );
 	}
 
 	/**
@@ -273,8 +280,8 @@ class GroupManager {
 	 */
 	private function checkGroupExists( string $name ): bool {
 		$groupPermissions = $this->config->get( 'GroupPermissions' ) ?? [];
-		$existingGroups = array_keys( $groupPermissions );
-		return in_array( $name, $existingGroups );
+		$additionalGroups = $this->config->get( 'AdditionalGroups' ) ?? [];
+		return isset( $groupPermissions[$name] ) || isset( $additionalGroups[$name] );
 	}
 
 	/**

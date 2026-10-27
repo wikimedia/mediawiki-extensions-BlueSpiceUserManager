@@ -92,7 +92,7 @@ class UserManager extends OOJSGridSpecialPage {
 	 */
 	protected function outputTeam( string $groupName ) {
 		try {
-			$group = $this->groupManager->assertGroupExists( $groupName );
+			$this->groupManager->assertGroupExists( $groupName );
 		} catch ( \Throwable $ex ) {
 			$this->getOutput()->enableOOUI();
 			$this->getOutput()->addHTML(
