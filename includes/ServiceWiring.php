@@ -28,7 +28,8 @@ return [
 			$services->getHookContainer(),
 			$services->getService( 'MWStakeCommonUtilsFactory' ),
 			LoggerFactory::getInstance( 'BlueSpiceUserManager.GroupManager' ),
-			new GroupManagerSpecialLogLogger()
+			new GroupManagerSpecialLogLogger(),
+			$services->getObjectCacheFactory()
 		);
 	},
 ];

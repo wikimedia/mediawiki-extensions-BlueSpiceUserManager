@@ -6,6 +6,7 @@ use BlueSpice\UserManager\GroupManager;
 use BlueSpice\UserManager\Logging\GroupManagerSpecialLogLogger;
 use MediaWiki\Config\Config;
 use MediaWiki\HookContainer\HookContainer;
+use MediaWiki\ObjectCache\ObjectCacheFactory;
 use MediaWiki\Permissions\Authority;
 use MWStake\MediaWiki\Component\DynamicConfig\DynamicConfigManager;
 use MWStake\MediaWiki\Component\DynamicConfig\GlobalsDynamicConfig;
@@ -44,7 +45,8 @@ class GroupManagerTest extends TestCase {
 		$spLoggerMock = $this->getSpLoggerMock( $expectSuccess );
 
 		$manager = new GroupManager( $dynamicConfigMock, $lbMock, $configMock,
-			$hcMock, $utilityMock, $loggerMock, $spLoggerMock );
+			$hcMock, $utilityMock, $loggerMock, $spLoggerMock,
+			$this->getObjectCacheFactoryMock( $expectSuccess ) );
 		if ( !$expectSuccess ) {
 			$this->expectException( Throwable::class );
 		}
@@ -88,7 +90,8 @@ class GroupManagerTest extends TestCase {
 		$spLoggerMock = $this->getSpLoggerMock( $expectSuccess );
 
 		$manager = new GroupManager( $dynamicConfigMock, $lbMock, $configMock,
-			$hcMock, $utilityMock, $loggerMock, $spLoggerMock );
+			$hcMock, $utilityMock, $loggerMock, $spLoggerMock,
+			$this->getObjectCacheFactoryMock( $expectSuccess ) );
 		if ( !$expectSuccess ) {
 			$this->expectException( Throwable::class );
 		}
@@ -115,8 +118,38 @@ class GroupManagerTest extends TestCase {
 		$spLoggerMock = $this->getSpLoggerMock( true );
 
 		$manager = new GroupManager( $dynamicConfigMock, $lbMock, $configMock, $hcMock,
-			$utilityMock, $loggerMock, $spLoggerMock );
+			$utilityMock, $loggerMock, $spLoggerMock, $this->getObjectCacheFactoryMock( true ) );
 		$manager->removeGroup( 'Dummy', $authority );
+	}
+
+	/**
+	 * @return void
+	 * @covers \BlueSpice\UserManager\GroupManager::assertGroupExists
+	 */
+	public function testAssertGroupExistsForAdditionalGroup() {
+		$configMock = $this->createMock( Config::class );
+		$configMock->method( 'get' )->willReturnCallback( static function ( $key ) {
+			if ( $key === 'AdditionalGroups' ) {
+				return [ 'NewGroup' => true ];
+			}
+			if ( $key === 'GroupPermissions' ) {
+				return [ '*' => [], 'sysop' => [] ];
+			}
+			return null;
+		} );
+
+		$manager = new GroupManager(
+			$this->createMock( DynamicConfigManager::class ),
+			$this->createMock( ILoadBalancer::class ),
+			$configMock,
+			$this->createMock( HookContainer::class ),
+			$this->createMock( UtilityFactory::class ),
+			$this->createMock( LoggerInterface::class ),
+			$this->createMock( GroupManagerSpecialLogLogger::class ),
+			$this->getObjectCacheFactoryMock()
+		);
+
+		$manager->assertGroupExists( 'NewGroup' );
 	}
 
 	/**
@@ -271,6 +304,21 @@ class GroupManagerTest extends TestCase {
 			$mock->expects( $this->never() )
 				->method( 'log' );
 		}
+		return $mock;
+	}
+
+	/**
+	 * @return ObjectCacheFactory|MockObject
+	 */
+	private function getObjectCacheFactoryMock( bool $expectInvalidation = false ) {
+		$mock = $this->createMock( ObjectCacheFactory::class );
+		$cache = $this->getMockBuilder( \BagOStuff::class )->getMock();
+		if ( $expectInvalidation ) {
+			$cache->expects( $this->once() )->method( 'delete' );
+		} else {
+			$cache->expects( $this->never() )->method( 'delete' );
+		}
+		$mock->method( 'getLocalServerInstance' )->willReturn( $cache );
 		return $mock;
 	}
 
