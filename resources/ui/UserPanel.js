@@ -69,7 +69,23 @@ bs.usermanager.ui.UserPanel = function ( cfg ) {
 			headerText: mw.message( 'bs-usermanager-titleeditdetails' ).text(),
 			invisibleHeader: true,
 			width: 30,
-			visibleOnHover: true
+			visibleOnHover: true,
+			shouldShow: function ( row ) {
+				return row.enabled;
+			}
+		},
+		actionActivate: {
+			type: 'action',
+			label: mw.message( 'bs-usermanager-titleenableuser' ).text(),
+			actionId: 'enableuser',
+			icon: 'success',
+			headerText: mw.message( 'bs-usermanager-titleeditdetails' ).text(),
+			invisibleHeader: true,
+			width: 30,
+			visibleOnHover: true,
+			shouldShow: function ( row ) {
+				return !row.enabled;
+			}
 		}
 	};
 	const subActions = [];
@@ -77,9 +93,13 @@ bs.usermanager.ui.UserPanel = function ( cfg ) {
 		subActions.push( {
 			label: mw.message( 'bs-usermanager-editpassword' ).text(),
 			data: 'editpassword',
-			icon: 'key'
+			icon: 'key',
+			shouldShow: function ( row ) {
+				return row.enabled;
+			}
 		} );
 	}
+
 	subActions.push( {
 		label: mw.message( 'bs-usermanager-titledisableuser' ).text(),
 		data: 'disableuser',
@@ -88,14 +108,7 @@ bs.usermanager.ui.UserPanel = function ( cfg ) {
 			return row.enabled;
 		}
 	} );
-	subActions.push( {
-		label: mw.message( 'bs-usermanager-titleenableuser' ).text(),
-		data: 'enableuser',
-		icon: 'unBlock',
-		shouldShow: function ( row ) {
-			return !row.enabled;
-		}
-	} );
+
 	// Extensions can add actions `{ label, data, icon, shouldShow?, callback( row, panel ) }`
 	this.customActions = [];
 	mw.hook( 'usermanager.userpanel.actions' ).fire( this.customActions, this );
@@ -105,6 +118,7 @@ bs.usermanager.ui.UserPanel = function ( cfg ) {
 		visibleOnHover: true,
 		actions: subActions
 	};
+
 	this.store = new OOJSPlus.ui.data.store.RemoteRestStore( {
 		path: 'mws/v1/user-query-store',
 		cacheResults: true,
@@ -141,6 +155,7 @@ bs.usermanager.ui.UserPanel = function ( cfg ) {
 			this.bucketsInitialized = true;
 		}
 	} );
+
 	cfg.grid = {
 		store: this.store,
 		columns: columns,
@@ -157,7 +172,7 @@ bs.usermanager.ui.UserPanel.prototype.getToolbarActions = function () {
 	actions.push( new OOJSPlus.ui.toolbar.tool.ToolbarTool( {
 		name: 'enableuser',
 		displayBothIconAndLabel: true,
-		icon: 'unBlock',
+		icon: 'success',
 		hidden: true,
 		title: mw.msg( 'bs-usermanager-mass-enable' )
 	} ) );
