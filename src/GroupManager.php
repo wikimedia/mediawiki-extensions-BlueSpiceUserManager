@@ -114,6 +114,8 @@ class GroupManager {
 	}
 
 	/**
+	 * Get the usernames of group members without an active local account block.
+	 *
 	 * @param string $name
 	 * @return array
 	 */
@@ -148,14 +150,23 @@ class GroupManager {
 		$group = [ $name ];
 		$user = [];
 		$res = $dbr->select(
-			[ 'user_groups', 'user' ],
+			[ 'user_groups', 'user', 'block_with_target' => [ 'block_target', 'block' ] ],
 			[ 'ug_user', 'user_name' ],
 			[
 				'ug_group' => $group,
-				'user_id = ug_user'
+				'user_id = ug_user',
+				'bl_id' => null,
 			],
 			__METHOD__,
-			[ 'DISTINCT' ]
+			[ 'DISTINCT' ],
+			[
+				'block_with_target' => [ 'LEFT JOIN', [
+					'bt_user = user_id',
+					'bt_auto' => 0,
+					$dbr->expr( 'bl_expiry', '>=', $dbr->timestamp() ),
+				] ],
+				'block' => [ 'JOIN', 'bl_target = bt_id' ],
+			]
 		);
 		if ( !$res ) {
 			return $user;
