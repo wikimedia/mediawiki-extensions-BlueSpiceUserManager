@@ -217,12 +217,6 @@
 		},
 		{
 			"method": "POST",
-			"path": "/bs-usermanager/v1/groups/set",
-			"class": "\\BlueSpice\\UserManager\\Rest\\SetGroupsHandler",
-			"services": [ "BlueSpice.UserManager.Manager", "UserFactory" ]
-		},
-		{
-			"method": "POST",
 			"path": "/bs-usermanager/v1/password/{username}",
 			"class": "\\BlueSpice\\UserManager\\Rest\\ChangePasswordHandler",
 			"services": [ "BlueSpice.UserManager.Manager", "UserFactory" ]
@@ -231,12 +225,6 @@
 			"method": "POST",
 			"path": "/bs-usermanager/v1/groups/create/{name}",
 			"class": "BlueSpice\\UserManager\\Rest\\AddGroup",
-			"services": [ "BlueSpice.UserManager.GroupManager" ]
-		},
-		{
-			"method": "POST",
-			"path": "/bs-usermanager/v1/groups/edit/{name}/{newName}",
-			"class": "BlueSpice\\UserManager\\Rest\\EditGroup",
 			"services": [ "BlueSpice.UserManager.GroupManager" ]
 		},
 		{
