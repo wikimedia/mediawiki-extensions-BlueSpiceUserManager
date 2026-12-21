@@ -45,5 +45,6 @@
 	"action-usermanager-editpassword": "تغییر گذرواژه‌های کاربری",
 	"right-usermanager-editpassword": "تغییر گذرواژهٔ کاربری از طریق مدیریت‌کننده در صفحهٔ ویژهٔ [[Special:UserManager]]",
 	"bs-usermanager-error-generic": "خطایی رخ داد",
-	"bs-usermanager-invalid-realname": "نام حقیقی نامعتبر است"
+	"bs-usermanager-invalid-realname": "نام حقیقی نامعتبر است",
+	"bs-usermanager-action-not-allowed": "این کنش مجاز نیست"
 }
