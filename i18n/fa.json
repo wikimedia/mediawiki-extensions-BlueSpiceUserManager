@@ -46,5 +46,9 @@
 	"right-usermanager-editpassword": "تغییر گذرواژهٔ کاربری از طریق مدیریت‌کننده در صفحهٔ ویژهٔ [[Special:UserManager]]",
 	"bs-usermanager-error-generic": "خطایی رخ داد",
 	"bs-usermanager-invalid-realname": "نام حقیقی نامعتبر است",
+	"bs-usermanager-group-details-header-user": "کاربر",
+	"bs-usermanager-groups-action-add-member-title": "افزودن عضو",
+	"bs-usermanager-action-label-add": "افزودن",
+	"bs-usermanager-groups-member-field-user": "کاربر",
 	"bs-usermanager-action-not-allowed": "این کنش مجاز نیست"
 }
